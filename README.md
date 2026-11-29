@@ -23,6 +23,35 @@ removes it, and you re-run the app.
 | Global | HyperOS `4.0.3.0.XPCMIXM` | `6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k` | verified on hardware |
 | China (CN) | HyperOS `4.0.0.9.XPCCNXM` | `6.12.69-android16-6-gb1493ec68d4a-abogki514973465-4k` | verified upstream (Dream-Rainy) |
 
+### Device Profile & Verification Details (Xiaomi 17)
+
+For integration into downstream tools (such as [Shark-en](https://github.com/kpgc10kai/Shark-en)), the verified hardware specifications and profile details are:
+
+- **Model / Device:** Xiaomi 17 (`pudding` / `25113PN0EG`)
+- **`uname -a`:**
+  ```
+  Linux localhost 6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k #1 SMP PREEMPT Sat Sep  5 12:19:39 UTC 2026 aarch64 Android
+  ```
+- **`ro.build.fingerprint`:**
+  ```
+  Xiaomi/pudding_global/pudding:17/CP2A.260605.016/OS4.0.3.0.XPCMIXM:user/release-keys
+  ```
+- **Firmware & Android Version:** HyperOS `OS4.0.3.0.XPCMIXM` / `OS4.0.1.0.XPCMIXM.D01` (Android 17)
+- **Security Patch Level:** `2026-10-01`
+- **Tested Root Managers:**
+  - ReSukiSU (`com.resukisu.resukisu`) - verified on hardware
+  - SukiSU Ultra (`com.sukisu.ultra`)
+  - KernelSU Next (`com.rifsxd.ksunext` / package spoofed)
+  - KernelSU (`me.weishu.kernelsu`)
+- **Key Offsets (`pudding-global`):**
+  - `STATIC_TIMER_SITE`: `0xffffffc08035477c` (`TIMER_SITE_LOW21`: `0x15477c`)
+  - `COPY_PROCESS_LOW21`: `0xf42d8`
+  - `TASK_ALLOC_BYTES`: `0x1840` (`req=0x1840 alloc=0x1840`)
+  - `TIMER_ALLOC`: `0x100`, `CRED_REQ`: `0xb8`, `CRED_ALLOC`: `0xc0`
+  - `SELINUX_STATE_STATIC`: `0xffffffc082888890`
+  - `PANIC_ON_WARN_STATIC`: `0xffffffc0825dade0`
+  - Offset headers: [`exploit/src/devices/pudding-global/offsets.h`](exploit/src/devices/pudding-global/offsets.h) (Global) & [`exploit/src/devices/pudding/offsets.h`](exploit/src/devices/pudding/offsets.h) (CN)
+
 The app auto-selects the matching payload from the build region (CN vs global)
 and treats **any** Xiaomi 17 on HyperOS 4 (`4.0.0.0` and above) as an
 experimental target rather than hard-blocking it. The exploit offsets are
@@ -126,9 +155,16 @@ to rebuild both binaries.
 ## Credits
 
 - Exploit: [Dream-Rainy/CVE-2026-98260](https://github.com/Dream-Rainy/CVE-2026-98260),
-  derived from [YuKongA/CVE-2026-98260](https://github.com/YuKongA/CVE-2026-98260).
+  derived from [YuKongA/CVE-2026-98260](https://github.com/YuKongA/CVE-2026-98260) and [AzirX1337](https://github.com/AzirX1337).
 - Architecture reference: [zsw125/o3root](https://github.com/zsw125/o3root)
   (Shizuku shell → CVE-2026-98260 → KernelSU LKM).
 - Shizuku: [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku).
 
-No license is claimed over the derived exploit code; see the upstream projects.
+## License and Integration
+
+- **License:** PuddingRoot is licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0).
+- **Upstream & Components:**
+  - Exploit primitives are derived from CVE-2026-98260 research by YuKongA, Dream-Rainy, and AzirX1337 (MIT / Public Domain).
+  - Shizuku API: Apache-2.0 ([RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku)).
+  - KernelSU / SukiSU LKM: GPL-3.0.
+- **Integration Permission:** Explicit permission is granted for downstream and peer projects (including [Shark-en](https://github.com/kpgc10kai/Shark-en) and related open-source tools) to adapt, copy, or integrate PuddingRoot's profiles, offsets, and code with attribution under GPL-3.0.

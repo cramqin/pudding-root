@@ -17,7 +17,9 @@ devices you own**.
 - The authors accept no liability for data loss, device damage, warranty
   invalidation, or any other consequence. Use at your own risk.
 
-This project bundles exploit code derived from
-[Dream-Rainy/CVE-2026-98260](https://github.com/Dream-Rainy/CVE-2026-98260) and
-[YuKongA/CVE-2026-98260](https://github.com/YuKongA/CVE-2026-98260). No license
-is claimed over that derived code.
+This project bundles exploit primitives derived from
+[Dream-Rainy/CVE-2026-98260](https://github.com/Dream-Rainy/CVE-2026-98260),
+[YuKongA/CVE-2026-98260](https://github.com/YuKongA/CVE-2026-98260), and
+[AzirX1337](https://github.com/AzirX1337). Upstream exploit research is credited
+under MIT / permissive terms. PuddingRoot's codebase and device profiles are
+licensed under GPL-3.0 (see [LICENSE](LICENSE)).
