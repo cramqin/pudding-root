@@ -118,4 +118,8 @@ jobs:
           gh release create "v${VERSION}" "PuddingRoot-${VERSION}.apk" \
             --repo "$GITHUB_REPOSITORY" \
             --title "PuddingRoot ${VERSION}" \
-            --notes "PuddingRoot ${VERSION}. KernelSU root for the supported Xiaomi 17 Global build (HyperOS 4). Install only on the matching firmware."
+            --notes "PuddingRoot ${VERSION}. KernelSU root for the supported Xiaomi 17 Global build (HyperOS 4). Install only on the matching firmware.
+
+**What's new since 1.0.2:**
+- Bundled the pre-enhancement payloads as fallbacks (libtimerbak.so, libtimer-cn-bak.so) for full-reboot / OTA testing
+- Enhanced exploit payload remains the default (libtimer.so / libtimer-cn.so)"
