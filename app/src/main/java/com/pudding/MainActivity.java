@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
     private static final String CURRENT_SPOOF = "kqvdie.zeykvw.hpbcyd";
     private String[] managerLabels = new String[0];
     private String[] managerPackages = new String[0];
+    private static final String PREF_KEY_ALREADY_ROOTED = "already_rooted";
 
     private final Shizuku.OnRequestPermissionResultListener permListener =
             (requestCode, grantResult) -> ui.post(this::refreshStatus);
@@ -130,11 +131,6 @@ public class MainActivity extends Activity {
         });
 
         refreshStatus();
-        if (deviceStatus() != 0) {
-            appendLog("Note: this build is not verified (target: pudding HyperOS 4, "
-                    + "global 4.0.1.0 / CN). Running may fail or crash the kernel — "
-                    + "proceed at your own risk.");
-        }
         int km = kernelMatch();
         if (km == 1) {
             appendLog("⚠ KERNEL MISMATCH: payload was built for " + expectedKernel()
@@ -143,6 +139,13 @@ public class MainActivity extends Activity {
                     + "extract this build's offsets first (see exploit/src/devices).");
         } else if (km == 0) {
             appendLog("kernel matches payload offsets (" + kernelVersion() + ")");
+        } else {
+            // Kernel unreadable: we can't verify the build, so flag it. The
+            // user can still run the exploit; this is the honest "your own
+            // risk" path.
+            appendLog("Note: this device's kernel couldn't be read, so the build "
+                    + "isn't verified. Running may fail or crash the kernel — "
+                    + "proceed at your own risk.");
         }
     }
 
@@ -436,7 +439,10 @@ public class MainActivity extends Activity {
                         + rootState + "\n"
                         + shizuku);
         shizukuBtn.setText(shizukuReady ? "SHIZUKU ACCESS GRANTED" : "REQUEST SHIZUKU ACCESS");
-        rootBtn.setText(running ? "RUNNING… (reboot if stuck)" : "ROOT THIS BOOT");
+        // The button is the primary CTA; its label should reflect what it will
+        // do next, not just the running state.
+        rootBtn.setText(running ? "RUNNING… (reboot if stuck)"
+                : (rooted ? "OPEN MANAGER" : "ROOT THIS BOOT"));
         rootBtn.setEnabled(shizukuReady && !running);
         rebootBtn.setEnabled(shizukuReady);
         shutdownBtn.setEnabled(shizukuReady);
@@ -554,16 +560,49 @@ public class MainActivity extends Activity {
             return;
         }
         if (rooted) {
-            new AlertDialog.Builder(this)
-                    .setTitle("Already rooted")
-                    .setMessage("KernelSU is already loaded. Re-running the exploit is "
-                            + "usually unnecessary and can crash the kernel. Continue anyway?")
-                    .setPositiveButton("Continue", (d, w) -> runRoot())
-                    .setNegativeButton("Cancel", null)
-                    .show();
+            // KernelSU is already loaded this boot: opening the manager is all
+            // the user needs. Re-running the exploit would only risk a crash
+            // for no benefit.
+            openManagerDirectly();
             return;
         }
         runRoot();
+    }
+
+    /**
+     * Launch the selected KSU manager without running the exploit. Used when
+     * root is already available this boot so the user gets a one-tap path to
+     * the manager UI (su, module UI, soft reboot).
+     */
+    private void openManagerDirectly() {
+        String pkg = pkgEdit.getText().toString().trim();
+        if (pkg.isEmpty() || !packageInstalled(pkg)) {
+            pkg = detectManagerPackage();
+        }
+        if (!packageInstalled(pkg)) {
+            toast("No KSU manager installed");
+            return;
+        }
+        appendLog("=== already rooted, opening manager (" + pkg + ") ===");
+        try {
+            Intent intent = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (intent == null) {
+                // Some KSU managers hide their launcher activity; fall back to
+                // the first exported activity so the user still lands somewhere.
+                intent = new Intent(Intent.ACTION_MAIN)
+                        .addCategory(Intent.CATEGORY_LAUNCHER)
+                        .setPackage(pkg);
+            }
+            if (intent != null) {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                startActivity(intent);
+                appendLog("opened " + pkg);
+                return;
+            }
+            toast("No launch intent for " + pkg);
+        } catch (Throwable t) {
+            toast("Can't open manager: " + t.getClass().getSimpleName());
+        }
     }
 
     private void runRoot() {
@@ -631,6 +670,10 @@ public class MainActivity extends Activity {
                     running = false;
                     rootBtn.setEnabled(true);
                     refreshStatus();
+                    if (ok) {
+                        appendLog("root landed. Tap ROOT again to open the manager "
+                                + "directly — no exploit needed next time.");
+                    }
                 });
             }
         })).start();
