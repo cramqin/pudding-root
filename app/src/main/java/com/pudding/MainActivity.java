@@ -153,9 +153,15 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshStatus();
-        checkRootedAsync();
-        ui.postDelayed(this::refreshStatus, 500);
-        ui.postDelayed(this::refreshStatus, 1500);
+        // If we already confirmed root in this session, skip the slow
+        // shizuku re-check on every resume — it was racing the UI and
+        // leaving the button stuck on "RUNNING…" / "in progress" while
+        // the user came back from the manager.
+        if (!rootChecked || !rooted) {
+            checkRootedAsync();
+            ui.postDelayed(this::refreshStatus, 500);
+            ui.postDelayed(this::refreshStatus, 1500);
+        }
     }
 
     @Override

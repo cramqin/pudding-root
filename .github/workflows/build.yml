@@ -118,5 +118,4 @@ jobs:
           gh release create "v${VERSION}" "PuddingRoot-${VERSION}.apk" \
             --repo "$GITHUB_REPOSITORY" \
             --title "PuddingRoot ${VERSION}" \
-            --notes "PuddingRoot beta ${VERSION}. Install only on the supported Xiaomi 17 Global build." \
-            --prerelease
+            --notes "PuddingRoot ${VERSION}. KernelSU root for the supported Xiaomi 17 Global build (HyperOS 4). Install only on the matching firmware."
