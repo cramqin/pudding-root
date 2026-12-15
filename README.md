@@ -24,6 +24,10 @@ removes it, and you re-run the app.
 | Global | HyperOS `4.0.6.0.XPCMIXM.D02` | `6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k` | same kernel as above; covered by the Global profile |
 | China (CN) | HyperOS `4.0.0.9.XPCCNXM` | `6.12.69-android16-6-gb1493ec68d4a-abogki514973465-4k` | verified upstream (Dream-Rainy) |
 
+### Root Manager Recommendation
+
+We recommend using **ReSukiSU** (`com.resukisu.resukisu`) as your primary manager. While official KernelSU is the base, on-device testing for Xiaomi 17 HyperOS 4 shows that the official `ksud` emulated soft-reboot path can inadvertently trip the platform's `RescuePartyPlus` crash-monitor. This increments a persistent boot-failure counter, eventually forcing a "warm reboot" (stuck at HyperOS logo) on subsequent full reboots. ReSukiSU's minimal-hook approach is more stable for this environment. (Note: These results are on a case-by-case basis depending on your specific HyperOS build).
+
 ### Device Profile & Verification Details (Xiaomi 17)
 
 For integration into downstream tools, the verified hardware specifications and profile details are:
