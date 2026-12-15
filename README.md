@@ -26,7 +26,7 @@ removes it, and you re-run the app.
 
 ### Device Profile & Verification Details (Xiaomi 17)
 
-For integration into downstream tools (such as [Shark-en](https://github.com/kpgc10kai/Shark-en)), the verified hardware specifications and profile details are:
+For integration into downstream tools, the verified hardware specifications and profile details are:
 
 - **Model / Device:** Xiaomi 17 (`pudding` / `25113PN0EG`)
 - **`uname -a`:**
@@ -168,4 +168,4 @@ to rebuild both binaries.
   - Exploit primitives are derived from CVE-2026-98260 research by YuKongA, Dream-Rainy, and AzirX1337 (MIT / Public Domain).
   - Shizuku API: Apache-2.0 ([RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku)).
   - KernelSU / SukiSU LKM: GPL-3.0.
-- **Integration Permission:** Explicit permission is granted for downstream and peer projects (including [Shark-en](https://github.com/kpgc10kai/Shark-en) and related open-source tools) to adapt, copy, or integrate PuddingRoot's profiles, offsets, and code with attribution under GPL-3.0.
+- **Integration Permission:** Explicit permission is granted for downstream and peer projects to adapt, copy, or integrate PuddingRoot's profiles, offsets, and code with attribution under GPL-3.0.

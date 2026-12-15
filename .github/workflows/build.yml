@@ -11,6 +11,10 @@ permissions:
 
 jobs:
   build:
+    # Respect the [skip ci] / [ci skip] commit convention for pushes so
+    # docs-only pushes don't rebuild the APK. Manual (workflow_dispatch) and
+    # PR runs always execute.
+    if: ${{ github.event_name != 'push' || (!contains(github.event.head_commit.message, '[skip ci]') && !contains(github.event.head_commit.message, '[ci skip]')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
