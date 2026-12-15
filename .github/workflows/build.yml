@@ -55,13 +55,16 @@ jobs:
           build_exploit "devices/pudding-global/offsets.h" "libtimer.so"
           build_exploit "devices/pudding/offsets.h" "libtimer-cn.so"
           echo "=== verify static aarch64 payloads ==="
+          # `file` wording is stable across runner images (readelf's "Machine:"
+          # label varies between AArch64 / ARM aarch64).
           for f in app/src/main/jniLibs/arm64-v8a/libtimer.so \
                    app/src/main/jniLibs/arm64-v8a/libtimer-cn.so; do
-            readelf -h "$f" | grep -q "ARM aarch64" \
+            desc="$(file -b "$f")"
+            echo "  $(basename "$f"): $desc"
+            echo "$desc" | grep -q "ARM aarch64" \
               || { echo "FAIL: $f is not an aarch64 ELF"; exit 1; }
-            if readelf -d "$f" 2>/dev/null | grep -q "NEEDED"; then
-              echo "FAIL: $f is dynamically linked"; exit 1
-            fi
+            echo "$desc" | grep -q "statically linked" \
+              || { echo "FAIL: $f is not statically linked"; exit 1; }
             echo "OK: $f (static aarch64)"
           done
 
