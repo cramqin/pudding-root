@@ -21,6 +21,7 @@ removes it, and you re-run the app.
 |---|---|---|---|
 | Global | HyperOS `4.0.1.0.XPCMIXM.D01` | `6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k` | verified on hardware |
 | Global | HyperOS `4.0.3.0.XPCMIXM` | `6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k` | verified on hardware |
+| Global | HyperOS `4.0.6.0.XPCMIXM.D02` | `6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k` | same kernel as above; covered by the Global profile |
 | China (CN) | HyperOS `4.0.0.9.XPCCNXM` | `6.12.69-android16-6-gb1493ec68d4a-abogki514973465-4k` | verified upstream (Dream-Rainy) |
 
 ### Device Profile & Verification Details (Xiaomi 17)

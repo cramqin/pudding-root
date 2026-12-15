@@ -29,6 +29,42 @@ jobs:
           "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
           echo "sdk.dir=$SDK_ROOT" > local.properties
 
+      - name: Build exploit payloads (aarch64 static musl via zig)
+        # PuddingRoot ships the CVE-2026-98260 payload as prebuilt static
+        # aarch64 ELFs in app/src/main/jniLibs/arm64-v8a/. Rebuild them from
+        # source on every run so the APK always matches the committed exploit
+        # source (the committed .so files are only a local fallback). zig cc
+        # bundles a static aarch64 musl libc, so no cross sysroot is needed.
+        run: |
+          set -euo pipefail
+          ZIG_VER=0.14.0
+          curl -fsSL -o /tmp/zig.tar.xz \
+            "https://ziglang.org/download/${ZIG_VER}/zig-linux-x86_64-${ZIG_VER}.tar.xz"
+          tar -xf /tmp/zig.tar.xz -C /tmp
+          ZIG="/tmp/zig-linux-x86_64-${ZIG_VER}/zig"
+          "$ZIG" version
+          build_exploit() {
+            offsets="$1"; out="$2"
+            "$ZIG" cc -target aarch64-linux-musl -O2 -std=gnu11 -static \
+              -fno-stack-protector -fno-pic -ffunction-sections -fdata-sections \
+              -I exploit/src -DTARGET_OFFSETS_H="\"${offsets}\"" \
+              exploit/src/timer.c -o "app/src/main/jniLibs/arm64-v8a/${out}" \
+              -Wl,--gc-sections -Wl,-s -Wl,--build-id=none -Wl,-z,norelro -pthread
+            echo "built app/src/main/jniLibs/arm64-v8a/${out} ($(stat -c%s "app/src/main/jniLibs/arm64-v8a/${out}") bytes)"
+          }
+          build_exploit "devices/pudding-global/offsets.h" "libtimer.so"
+          build_exploit "devices/pudding/offsets.h" "libtimer-cn.so"
+          echo "=== verify static aarch64 payloads ==="
+          for f in app/src/main/jniLibs/arm64-v8a/libtimer.so \
+                   app/src/main/jniLibs/arm64-v8a/libtimer-cn.so; do
+            readelf -h "$f" | grep -q "ARM aarch64" \
+              || { echo "FAIL: $f is not an aarch64 ELF"; exit 1; }
+            if readelf -d "$f" 2>/dev/null | grep -q "NEEDED"; then
+              echo "FAIL: $f is dynamically linked"; exit 1
+            fi
+            echo "OK: $f (static aarch64)"
+          done
+
       - name: Build release APK
         env:
           VERSION_CODE: ${{ github.run_number }}
