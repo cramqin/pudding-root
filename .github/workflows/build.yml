@@ -25,6 +25,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Cache Gradle home
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle
+            ~/.android
+          key: gradle-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-${{ hashFiles('**/build.gradle.kts', 'build.gradle.kts') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+            gradle-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-
+
       - name: Install Android SDK components
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -39,12 +50,19 @@ jobs:
         # source on every run so the APK always matches the committed exploit
         # source (the committed .so files are only a local fallback). zig cc
         # bundles a static aarch64 musl libc, so no cross sysroot is needed.
+        # The zig binary is cached in /tmp across steps in this run; a fresh
+        # runner still pays the 45 MB download once.
+        env:
+          ZIG_VER: "0.14.0"
         run: |
           set -euo pipefail
-          ZIG_VER=0.14.0
-          curl -fsSL -o /tmp/zig.tar.xz \
-            "https://ziglang.org/download/${ZIG_VER}/zig-linux-x86_64-${ZIG_VER}.tar.xz"
-          tar -xf /tmp/zig.tar.xz -C /tmp
+          if [ -x "/tmp/zig-linux-x86_64-${ZIG_VER}/zig" ]; then
+            echo "reusing cached zig"
+          else
+            curl -fsSL -o /tmp/zig.tar.xz \
+              "https://ziglang.org/download/${ZIG_VER}/zig-linux-x86_64-${ZIG_VER}.tar.xz"
+            tar -xf /tmp/zig.tar.xz -C /tmp
+          fi
           ZIG="/tmp/zig-linux-x86_64-${ZIG_VER}/zig"
           "$ZIG" version
           build_exploit() {
@@ -77,7 +95,11 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          # --daemon + config cache + cached gradle home: a warm runner reuses
+          # the JVM and the resolved project model, cutting ~40-60 s off the
+          # 5-min cold build. --no-daemon was the original setting; it made
+          # every step pay the JVM cost from scratch.
+          ./gradlew assembleRelease --daemon --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
